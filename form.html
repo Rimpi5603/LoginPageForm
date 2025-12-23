@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login Form</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+      }
+      body {
+        background-color: rgb(138, 93, 93);
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .container {
+        width: 380px;
+        background-color: bisque;
+        padding: 35px 30px;
+        border-radius: 20px;
+        box-shadow: 0px 8px 25px rgba(0, 0, 0, 0.2);
+        animation: fadeIn 0.7s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      h2 {
+        text-align: center;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #333;
+      }
+
+      .input-box {
+        width: 100%;
+        margin: 10px 0;
+      }
+
+      .input-box input {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        background: #f0f0f0;
+        font-size: 15px;
+      }
+      .error {
+        color: red;
+        font-size: 13px;
+        margin-top: 5px;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        margin-top: 15px;
+        font-size: 16px;
+        color: #fff;
+        background: greenyellow;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      .btn:hover {
+        background-color: blueviolet;
+      }
+      .toggle-text {
+        text-align: center;
+        margin-top: 15px;
+        font-size: 14px;
+      }
+      .toggle-text span {
+        color: blueviolet;
+        cursor: pointer;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container" id="formContainer">
+      <!--LOGIN FORM -->
+
+      <div id="loginForm">
+        <h2>Login</h2>
+
+        <div class="input-box">
+          <input type="email" id="loginEmail" placeholder="Email" />
+          <p class="error" id="loginEmailError"></p>
+        </div>
+
+        <div class="input-box">
+          <input type="password" id="loginPassword" placeholder="Password" />
+          <p class="error" id="loginPasswordError"></p>
+        </div>
+
+        <button class="btn" onclick="showSignup()">Login Test</button>
+        <p class="toggle-text">
+          Don't have an account?
+          <span onclick="showSignup()">Sign Up test</span>
+          <span onclick="showSignupAPI()">GET API</span>
+        </p>
+      </div>
+      <!-- SignUp Form-->
+      <div id="signupForm" style="display: none">
+        <h2>Sign Up</h2>
+
+        <div class="input-box">
+          <input type="text" id="signupName" placeholder="Name" />
+          <p class="error" id="signupNameError"></p>
+        </div>
+
+        <div class="input-box">
+          <input type="email" id="signupEmail" placeholder="Email" />
+          <p class="error" id="signupEmailError"></p>
+        </div>
+
+        <div class="input-box">
+          <input
+            type="tel"
+            pattern="[6-9][0-9]{9}"
+            required="true"
+            maxlength="10"
+            id="signupMobile"
+            placeholder="Mobile No"
+          />
+          <p class="error" id="signupMobileError"></p>
+        </div>
+
+        <div class="input-box">
+          <input type="password" id="signupPassword" placeholder="Password" />
+          <p class="error" id="signupPasswordError"></p>
+        </div>
+
+        <button class="btn" onclick="validateSignup()">Create Account</button>
+        <p class="toggle-text">
+          Already have an account? <span onclick="showLogin()">Login</span>
+        </p>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+      /* Show Forms*/
+
+      function showSignupAPI() {
+        var apiURL = "https://jsonplaceholder.typicode.com/todos";
+        $.ajax({
+          url: apiURL,
+          type: "GET",
+          dataType: "json",
+          success: function (data) {
+            alert("Data: " + data.bio);
+          },
+          error: function (request, error) {
+            alert("Request: " + JSON.stringify(request));
+          },
+        });
+
+        const postData = {
+          userId: 201,
+          title: "Sample Post for Testing",
+          completed: false,
+        };
+
+        $.ajax({
+          url: apiURL,
+          type: "POST",
+          headers: {
+            "Content-Type": "application/json; charset=UTF-8", // Indicate the content type
+          },
+          body: JSON.stringify(postData), // Convert the data to a JSON string
+          dataType: "json",
+          success: function (data) {
+            alert("Data: " + data.bio);
+          },
+          error: function (request, error) {
+            alert("Request: " + JSON.stringify(request));
+          },
+        });
+      }
+
+      function showSignup() {
+        document.getElementById("signupForm").style.display = "block";
+        document.getElementById("loginForm").style.display = "none";
+      }
+      function showLogin() {
+        document.getElementById("signupForm").style.display = "none";
+        document.getElementById("loginForm").style.display = "block";
+      }
+
+      /* Login Form Validation*/
+      function validateLogin() {
+        let email = document.getElementById("loginEmail").value.trim();
+        let password = document.getElementById("loginPassword").value.trim();
+
+        let emailError = document.getElementById("loginEmailError");
+        let passError = document.getElementById("loginPasswordError");
+
+        // clear error messages
+        emailError.textContent = "";
+        passError.textContent = "";
+
+        let valid = true;
+        let emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (email === "") {
+          emailError.textContent = "Email is required";
+          valid = false;
+        } else if (!emailPattern.test(email)) {
+          emailError.textContent = "Enter a valid email";
+          valid = false;
+        }
+
+        if (password === "") {
+          passError.textContent = "Password is required";
+          valid = false;
+        } else if (password.length < 8) {
+          passError.textContent = "Password must be at least 8 characters";
+          valid = false;
+        }
+
+        if (valid) {
+          alert("Login Successfull! Completed");
+          document.getElementById("loginEmail").value = "";
+          document.getElementById("loginPassword").value = "";
+        }
+      }
+
+      /* VALIDATE SIGNUP */
+      function validateSignup() {
+        let name = document.getElementById("signupName").value.trim();
+        let email = document.getElementById("signupEmail").value.trim();
+        let mobile = document.getElementById("signupMobile").value.trim();
+        let password = document.getElementById("signupPassword").value.trim();
+
+        let nameError = document.getElementById("signupNameError");
+        let emailError = document.getElementById("signupEmailError");
+        let mobileError = document.getElementById("signupMobileError");
+        let passError = document.getElementById("signupPasswordError");
+
+        nameError.textContent = "";
+        emailError.textContent = "";
+        mobileError.textContent = "";
+        passError.textContent = "";
+
+        let valid = true;
+        let namePattern = /^[A-Za-z ]+$/;
+        let emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const regexMobile = /^[0-9]{10}$/;
+
+        /*Name Validation */
+        if (name === "") {
+          nameError.textContent = "Name is required";
+          valid = false;
+        } else if (!namePattern.test(name)) {
+          nameError.textContent = "Name should contain only alphabets";
+          valid = false;
+        } else if (name.length < 4) {
+          nameError.textContent = "Name must be at least 4 characters";
+          valid = false;
+        }
+
+        /* Email Validation*/
+        if (email === "") {
+          emailError.textContent = "Email is required";
+          valid = false;
+        } else if (!emailPattern.test(email)) {
+          emailError.textContent = "Enter a valid email address";
+          valid = false;
+        }
+
+        /* Mobile No Validation*/
+
+        if (mobile === "") {
+          mobileError.textContent = "Mobile No is required";
+          valid = false;
+        } else if (mobile.length != 10 || !regexMobile.test(mobile)) {
+          mobileError.textContent = "Enter a valid Mobile No";
+          valid = false;
+        }
+
+        /* Password Validation*/
+
+        if (password.length < 8) {
+          passError.textContent = "Password must be at least 8 characters";
+          valid = false;
+        }
+
+        if (valid) {
+          alert("Account Created Successfully!");
+          document.getElementById("signupName").value = "";
+          document.getElementById("signupEmail").value = "";
+          document.getElementById("signupMobile").value = "";
+          document.getElementById("signupPassword").value = "";
+        }
+      }
+    </script>
+  </body>
+</html>
